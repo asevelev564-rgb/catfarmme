@@ -1,0 +1,10 @@
+.vercel
+node_modules/
+dist/
+build/
+.next/
+.env
+__pycache__/
+*.pyc
+venv/
+.venv
