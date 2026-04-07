@@ -99,16 +99,24 @@ export const useGameStore = create<GameState>((set, get) => ({
 		set({ isLoading: true, error: null })
 		try {
 			console.log('[login] Starting login...')
+			console.log('[login] Before verifyAuth')
 			const response = await api.verifyAuth()
 			console.log('[login] verifyAuth response:', response)
+			console.log('[login] After verifyAuth success, user:', response.user)
 			set({
 				user: response.user as User,
 				isAuthenticated: true,
 				isLoading: false
 			})
+			console.log('[login] Calling fetchUserData...')
 			await get().fetchUserData()
+			console.log('[login] After fetchUserData success')
 		} catch (err) {
-			console.error('[login] Error, using demo mode:', err)
+			console.error('[login] Error in login flow:', err)
+			console.log('[login] Catch block - setting demo mode state')
+			if (err instanceof Error) {
+				console.log('[login] Error message:', err.message)
+			}
 			set({
 				starsBalance: 100,
 				coinsBalance: 50,
@@ -124,6 +132,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 				const shopRes = await api.getShop()
 				set({ breeds: shopRes.breeds })
 			} catch { }
+			console.log('[login] Demo mode state set - starsBalance: 100, coinsBalance: 50')
 		}
 	},
 
@@ -155,6 +164,10 @@ export const useGameStore = create<GameState>((set, get) => ({
 			})
 		} catch (err) {
 			console.error('[fetchUserData] Error:', err)
+			if (err instanceof Error) {
+				console.log('[fetchUserData] Error message:', err.message)
+			}
+			console.log('[fetchUserData] Will set error state, NOT demo mode')
 			set({
 				error: err instanceof Error ? err.message : 'Failed to fetch user data',
 				isLoading: false
